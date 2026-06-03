@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Naveen - Luxury Fine Dining & Room Service Portal</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/customer.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar glass">
+    <div class="nav-container">
+      <div class="logo-wrapper">
+        <span class="logo-icon">🛎️</span>
+        <div class="logo-text">
+          <h1>Hotel Naveen</h1>
+          <span>Fine Multi-Cuisine Room Service</span>
+        </div>
+      </div>
+      
+      <div class="nav-actions">
+        <a href="admin.html" target="_blank" class="btn btn-secondary staff-portal-btn">
+          <span>👨‍🍳</span> Staff Hub
+        </a>
+        <button class="btn btn-secondary my-orders-trigger-btn" id="myOrdersTrigger" style="margin-right: 8px;">
+          <span>📋</span> My Orders
+        </button>
+        <button class="cart-trigger btn btn-primary" id="cartTrigger">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-label">My Order</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h2 class="hero-title">Hotel Naveen</h2>
+      <p class="hero-subtitle">Indulge in hand-crafted culinary masterpieces from across the globe, delivered directly to your room or doorstep.</p>
+      
+      <!-- Search & Filters Container -->
+      <div class="search-filter-container glass">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search for gourmet creations (e.g. Biryani, Pasta, Noodles, Steak)...">
+        </div>
+        
+        <div class="quick-toggles">
+          <label class="toggle-switch">
+            <input type="checkbox" id="vegOnlyToggle">
+            <span class="slider"></span>
+          </label>
+          <span class="toggle-label">🌿 Pure Veg Only</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Menu Area -->
+  <main class="menu-container">
+    <!-- Category Navigation -->
+    <section class="category-nav-wrapper">
+      <div class="category-tabs" id="categoryTabs">
+        <button class="category-tab active" data-category="All">All Cuisines</button>
+        <button class="category-tab" data-category="Indian">Indian</button>
+        <button class="category-tab" data-category="Italian">Italian</button>
+        <button class="category-tab" data-category="Chinese">Chinese</button>
+        <button class="category-tab" data-category="Continental">Continental</button>
+        <button class="category-tab" data-category="Desserts & Drinks">Desserts & Drinks</button>
+      </div>
+    </section>
+
+    <!-- Menu Items Grid -->
+    <section class="menu-grid" id="menuGrid">
+      <div class="menu-skeleton-loader"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="customer-footer">
+    <div class="footer-content">
+      <p>&copy; 2026 Hotel Naveen. All gourmet rights reserved.</p>
+      <small>Crafted for premium fine dining in-room experiences & home deliveries.</small>
+    </div>
+  </footer>
+
+  <!-- Shopping Cart Side Drawer -->
+  <div class="cart-drawer-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3>Your Selection</h3>
+      <button class="close-drawer" id="closeCart">✕</button>
+    </div>
+    
+    <div class="drawer-body" id="cartItemsContainer">
+      <!-- Empty Cart State -->
+      <div class="empty-cart-state" id="emptyCartView">
+        <span class="empty-icon">🍽️</span>
+        <h4>Your cart is empty</h4>
+        <p>Browse our gourmet menu and add culinary items to satisfy your cravings.</p>
+        <button class="btn btn-primary" id="startOrderingBtn">Browse Menu</button>
+      </div>
+      
+      <!-- Cart Items List -->
+      <div class="cart-items-list" id="cartList"></div>
+    </div>
+    
+    <div class="drawer-footer" id="cartSummarySection" style="display: none;">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">₹0.00</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery & Packaging</span>
+        <span id="cartDeliveryFee">₹50.00</span>
+      </div>
+      <div class="summary-row promo-row">
+        <span>Taxes & GST (18%)</span>
+        <span id="cartTax">₹0.00</span>
+      </div>
+      <div class="summary-total">
+        <span>Total Payable</span>
+        <span id="cartGrandTotal">₹0.00</span>
+      </div>
+      
+      <button class="btn btn-primary checkout-btn-cta" id="checkoutBtn">
+        Proceed to Secure Checkout <span>➔</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Details Modal -->
+  <div class="modal-backdrop" id="checkoutModalBackdrop">
+    <div class="modal-card checkout-modal">
+      <div class="modal-header">
+        <h2>Delivery & Contact Details</h2>
+        <button class="close-modal" id="closeCheckout">✕</button>
+      </div>
+      
+      <form id="checkoutForm" novalidate>
+        <div class="modal-body">
+          <div class="form-section">
+            <h3><span class="number-badge">1</span> Contact Information</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="custName">Guest Name *</label>
+                <input type="text" id="custName" required placeholder="Enter your full name">
+                <span class="error-msg" id="nameError">Name is required</span>
+              </div>
+              <div class="form-group">
+                <label for="custMobile">Mobile Number *</label>
+                <div class="mobile-input-wrapper">
+                  <span class="country-code">+91</span>
+                  <input type="tel" id="custMobile" required maxlength="10" placeholder="10-digit mobile number">
+                </div>
+                <span class="error-msg" id="mobileError">Enter a valid 10-digit mobile number</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-section">
+            <h3><span class="number-badge">2</span> Room / Delivery Address</h3>
+            <div class="form-group">
+              <label for="roomNumber">Room / Suite No / House Address *</label>
+              <input type="text" id="roomNumber" required placeholder="e.g. Room 405, or House 42, Green Avenue">
+              <span class="error-msg" id="roomError">Address or Room number is required</span>
+            </div>
+            
+            <div class="form-group">
+              <label for="addressDetails">Street Address & Area *</label>
+              <input type="text" id="addressDetails" required placeholder="Enter street and locality details">
+              <span class="error-msg" id="addressError">Street address is required</span>
+            </div>
+            
+            <div class="form-group">
+              <label for="deliveryNotes">Special Chef Instructions (Optional)</label>
+              <textarea id="deliveryNotes" rows="2" placeholder="e.g. Make it extra spicy, No cutlery needed, Leave outside room door"></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelCheckout">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitFormBtn">Proceed to Online Payment 💳</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Secure Payment Gateway Modal -->
+  <div class="modal-backdrop" id="paymentModalBackdrop">
+    <div class="modal-card payment-modal">
+      <div class="modal-header">
+        <h2>Secure Payment Terminal</h2>
+        <div class="payment-timer" id="paymentTimer">Time Left: <span id="timerCountdown">05:00</span></div>
+      </div>
+      
+      <div class="payment-summary-bar">
+        <span>Order Amount:</span>
+        <span class="payment-amount" id="paymentGrandTotal">₹0.00</span>
+      </div>
+
+      <div class="payment-body">
+        <div class="payment-tabs">
+          <button class="pay-tab active" data-method="card">💳 Credit / Debit Card</button>
+          <button class="pay-tab" data-method="upi">📱 UPI (Instapay)</button>
+          <button class="pay-tab" data-method="netbanking">🏦 Net Banking</button>
+        </div>
+
+        <!-- Card Payment Content -->
+        <div class="payment-content active" id="payContent-card">
+          <div class="form-group">
+            <label for="cardNum">Card Number</label>
+            <div class="card-input-with-logo">
+              <input type="text" id="cardNum" placeholder="4111 2222 3333 4444" maxlength="19">
+              <span class="card-brand-logo" id="cardBrandLogo">💳</span>
+            </div>
+            <span class="error-msg" id="cardNumError">Invalid credit card number</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="cardExpiry">Expiry Date</label>
+              <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+              <span class="error-msg" id="cardExpiryError">Invalid expiry</span>
+            </div>
+            <div class="form-group">
+              <label for="cardCvv">CVV</label>
+              <input type="password" id="cardCvv" placeholder="123" maxlength="3">
+              <span class="error-msg" id="cardCvvError">Invalid CVV</span>
+            </div>
+          </div>
+          <p class="payment-disclaimer">🛡️ Fully encrypted SSL transaction powered by NaveenPay. We do not store credentials.</p>
+        </div>
+
+        <!-- UPI Content -->
+        <div class="payment-content" id="payContent-upi">
+          <div class="upi-qr-wrapper" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <div class="qr-code-box" style="border: 2px solid var(--primary); padding: 8px; border-radius: var(--radius-md); background: white; width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md); position: relative;">
+              <!-- Dynamically generated QR Code will be loaded here -->
+              <img id="upiQrCodeImg" src="" alt="Payment QR Code" style="width: 180px; height: 180px; display: none;">
+              <span id="qrPlaceholder" style="font-size: 13px; color: var(--dark-400); font-weight: 600;">Generating Secure QR...</span>
+            </div>
+            <p style="font-size: 11px; color: var(--dark-600); font-weight: 600; max-width: 340px; line-height: 1.4; text-align: center;">
+              📸 <strong>Scan with GPay, PhonePe, Paytm, or BHIM.</strong><br>
+              The correct cart total is pre-filled on your mobile device.
+            </p>
+          </div>
+
+          <!-- Real-Time UTR Verification Panel -->
+          <div class="upi-verification-box">
+            <h4>🛡️ Real-Time Payment Verification</h4>
+            <p style="font-size: 11px; color: var(--dark-600); margin-bottom: 8px; line-height: 1.4;">
+              Once paid, enter the <strong>12-digit UPI Ref No. / UTR</strong> shown in your banking app receipt to link the payment.
+            </p>
+            <div class="utr-input-group">
+              <input type="text" id="upiUtrInput" placeholder="Enter 12-Digit UTR (e.g. 518012345678)" maxlength="12">
+            </div>
+            <span class="error-msg" id="utrErrorMsg" style="margin-top: -6px; margin-bottom: 8px;">UTR must be exactly 12 numeric digits</span>
+            
+            <div class="verify-mode-grid">
+              <button type="button" class="btn-verify-action btn-staff-verify" id="btnStaffVerify">
+                🛎️ Submit to Staff Hub
+              </button>
+              <button type="button" class="btn-verify-action btn-auto-verify" id="btnAutoVerify">
+                ⚡ Instant Auto-Check
+              </button>
+            </div>
+
+            <!-- Dynamic NPCI Gateway Simulation Steps -->
+            <div class="npci-processing-container" id="npciProcessor" style="display: none;">
+              <div class="npci-step-item" id="npciStep1">
+                <span class="npci-step-indicator">1</span>
+                <span>Connecting to NPCI central ledger...</span>
+              </div>
+              <div class="npci-step-item" id="npciStep2">
+                <span class="npci-step-indicator">2</span>
+                <span>Validating UTR reference credit...</span>
+              </div>
+              <div class="npci-step-item" id="npciStep3">
+                <span class="npci-step-indicator">3</span>
+                <span>Confirming hotel bank settlement...</span>
+              </div>
+            </div>
+
+            <!-- Waiting for Staff Approval Banner -->
+            <div class="waiting-approval-banner" id="waitingApprovalBanner" style="display: none;">
+              <h5>⏳ Waiting for Staff Approval</h5>
+              <p>Submitted UTR: <strong id="submittedUtrDisplay">000000000000</strong></p>
+              <p>Please keep this open. Kitchen staff has been paged to verify the transaction in real-time.</p>
+              <div class="loader-bar-track">
+                <div class="loader-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <label for="upiId">Or Pay via UPI ID (VPA) Manual Request</label>
+            <input type="text" id="upiId" placeholder="guestname@okaxis">
+            <span class="error-msg" id="upiError">Enter a valid UPI address (e.g. name@upi)</span>
+          </div>
+          <p class="payment-instruction" style="font-size: 10px; color: var(--dark-400); text-align: center;">🛡️ Secured NPCI Unified Interface powered by NaveenPay.</p>
+        </div>
+
+        <!-- NetBanking Content -->
+        <div class="payment-content" id="payContent-netbanking">
+          <div class="form-group">
+            <label>Select Your Bank</label>
+            <div class="bank-grid">
+              <label class="bank-option">
+                <input type="radio" name="selectedBank" value="SBI" checked>
+                <div class="bank-box">🏦 State Bank of India</div>
+              </label>
+              <label class="bank-option">
+                <input type="radio" name="selectedBank" value="HDFC">
+                <div class="bank-box">🏦 HDFC Bank</div>
+              </label>
+              <label class="bank-option">
+                <input type="radio" name="selectedBank" value="ICICI">
+                <div class="bank-box">🏦 ICICI Bank</div>
+              </label>
+              <label class="bank-option">
+                <input type="radio" name="selectedBank" value="AXIS">
+                <div class="bank-box">🏦 Axis Bank</div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelPaymentBtn">Back to Checkout</button>
+        <button class="btn btn-primary btn-pay-now" id="processPaymentBtn">Authorize Secure Payment</button>
+      </div>
+
+      <!-- Live Payment Processing Spinner Overlay -->
+      <div class="payment-processing-overlay" id="paymentProcessor">
+        <div class="processor-panel glass">
+          <div class="spinner animate-spin">⌛</div>
+          <h3 id="processorStatus">Securing connection...</h3>
+          <p>Please do not refresh the page or click back.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Order Tracking Modal -->
+  <div class="modal-backdrop" id="trackingModalBackdrop">
+    <div class="modal-card tracking-modal">
+      <div class="modal-header">
+        <h2>Order Processed Successfully!</h2>
+        <span class="success-badge">Paid Online</span>
+      </div>
+
+      <div class="modal-body text-center">
+        <!-- Success Animation Card -->
+        <div class="success-checkmark-card">
+          <div class="checkmark-circle">✓</div>
+          <h3 class="success-alert-text">Hotel Naveen Chef is Getting Ready!</h3>
+          <p class="order-id-display">Order Reference ID: <strong id="trackingOrderId">#HN-000000</strong></p>
+        </div>
+
+        <!-- Receipt Box -->
+        <div class="receipt-box">
+          <h4 class="receipt-title">Order Receipt Summary</h4>
+          <div id="receiptItems"></div>
+          <div class="receipt-total-bar">
+            <span>Amount Paid:</span>
+            <span id="receiptPaidTotal">₹0.00</span>
+          </div>
+          <div class="receipt-delivery-info">
+            <p><strong>Deliver To:</strong> <span id="receiptCustName">Guest</span> (<span id="receiptCustMobile">+91-9999999999</span>)</p>
+            <p><strong>Address:</strong> <span id="receiptAddress">Room</span></p>
+          </div>
+        </div>
+
+        <!-- Live Status Timeline Tracker -->
+        <div class="live-tracker-timeline">
+          <h3 class="timeline-title">🔔 Real-time Preparation Status</h3>
+          
+          <div class="timeline-steps">
+            <div class="timeline-step completed" id="step-ordered">
+              <div class="step-icon">📝</div>
+              <div class="step-content">
+                <h4>Order Received</h4>
+                <p>Sent to the kitchen</p>
+              </div>
+            </div>
+            
+            <div class="timeline-step" id="step-preparing">
+              <div class="step-icon">👨‍🍳</div>
+              <div class="step-content">
+                <h4>Preparing Meal</h4>
+                <p>Chef is cooking your order</p>
+              </div>
+            </div>
+            
+            <div class="timeline-step" id="step-dispatched">
+              <div class="step-icon">🛵</div>
+              <div class="step-content">
+                <h4>Out for Delivery</h4>
+                <p>Hot food leaving the kitchen</p>
+              </div>
+            </div>
+            
+            <div class="timeline-step" id="step-delivered">
+              <div class="step-icon">🍽️</div>
+              <div class="step-content">
+                <h4>Delivered & Enjoy</h4>
+                <p>Bon appétit!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="tracking-live-alert">💡 <strong>Tip:</strong> Keep this page open. It updates automatically in real-time as the hotel staff prepares your order.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="orderAgainBtn">Order Something Else</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders History Modal -->
+  <div class="modal-backdrop" id="myOrdersModalBackdrop">
+    <div class="modal-card my-orders-modal">
+      <div class="modal-header">
+        <h2>Your Culinary Order History</h2>
+        <button class="close-modal" id="closeMyOrders">✕</button>
+      </div>
+      
+      <div class="modal-body" id="myOrdersListContainer">
+        <!-- Dynamic list of orders will be injected here -->
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closeMyOrdersBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared & Custom JS Files -->
+  <script src="js/menu.js"></script>
+  <script src="js/customer.js"></script>
+</body>
+</html>

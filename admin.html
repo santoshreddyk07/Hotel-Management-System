@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Naveen Staff Hub - Admin Operations System</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-theme">
+
+  <!-- Staff Login Overlay Gate -->
+  <div class="admin-login-backdrop" id="adminLoginBackdrop">
+    <div class="admin-login-card glass">
+      <div class="login-brand">
+        <span class="login-brand-icon">🏨</span>
+        <h2>Hotel Naveen</h2>
+        <span>Operations Hub Login Gate</span>
+      </div>
+      
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label for="adminUsername">Staff Username</label>
+          <input type="text" id="adminUsername" placeholder="e.g. chef_naveen" required autocomplete="username">
+        </div>
+        
+        <div class="form-group">
+          <label for="adminPassword">Security Password</label>
+          <input type="password" id="adminPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        
+        <span class="error-msg" id="loginErrorMsg">Invalid staff username or password.</span>
+        
+        <button type="submit" class="btn btn-primary btn-login-submit">Authorize & Unlock Hub 🔓</button>
+      </form>
+      
+      <div class="login-credentials-note">
+        <p>💡 <strong>Demo Credentials:</strong> Username: <code>admin</code> | Password: <code>admin123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard App Layout -->
+  <div class="admin-app-layout" id="adminDashboardLayout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar glass">
+      <div class="sidebar-brand">
+        <span class="brand-badge">🛎️</span>
+        <div class="brand-meta">
+          <h2>Naveen Staff</h2>
+          <span>Kitchen & Dispatch Hub</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="orders">
+          <span class="nav-icon">🛎️</span>
+          <span class="nav-text">Live Orders</span>
+          <span class="nav-count-badge" id="sidebarNewCount">0</span>
+        </button>
+        <button class="nav-item" data-view="inventory">
+          <span class="nav-icon">🍳</span>
+          <span class="nav-text">Menu Stock</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Kitchen Metrics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="staff-profile">
+          <div class="avatar">👨‍🍳</div>
+          <div class="info">
+            <h4>Chef de Cuisine</h4>
+            <button class="btn-logout" id="staffLogoutBtn">🚪 Log Out</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="admin-main-panel">
+      
+      <!-- Top Header -->
+      <header class="admin-header">
+        <div class="header-left">
+          <h2 class="view-title" id="currentViewTitle">Live Orders Dashboard</h2>
+          <p class="view-description" id="currentViewDesc">Real-time room service & delivery monitor.</p>
+        </div>
+        <div class="header-right">
+          <!-- Connection Indicator -->
+          <div class="connection-status-badge">
+            <span class="status-indicator-dot pulsing-green"></span>
+            <span>Naveen Database Linked</span>
+          </div>
+          <!-- Clear Orders for Testing -->
+          <button class="btn btn-secondary btn-sm" id="clearOrdersBtn">✕ Reset Test Hub</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: LIVE ORDERS DASHBOARD -->
+      <section class="admin-view active" id="view-orders">
+        
+        <!-- Live Metrics Bar -->
+        <div class="metrics-grid">
+          <div class="metric-card glass">
+            <div class="metric-icon">💰</div>
+            <div class="metric-data">
+              <span class="metric-label">Total Revenue</span>
+              <h3 class="metric-value" id="statRevenue">₹0.00</h3>
+            </div>
+          </div>
+          
+          <div class="metric-card glass">
+            <div class="metric-icon">📦</div>
+            <div class="metric-data">
+              <span class="metric-label">Total Orders</span>
+              <h3 class="metric-value" id="statOrders">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card glass">
+            <div class="metric-icon">⏳</div>
+            <div class="metric-data">
+              <span class="metric-label">Active Kitchen Tasks</span>
+              <h3 class="metric-value" id="statActive">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card glass">
+            <div class="metric-icon">✅</div>
+            <div class="metric-data">
+              <span class="metric-label">Delivered Orders</span>
+              <h3 class="metric-value" id="statCompleted">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanban Board Queue -->
+        <div class="kanban-board">
+          
+          <!-- Column 1: New Orders -->
+          <div class="kanban-column" id="col-ordered">
+            <div class="column-header">
+              <h3>🛎️ New Orders</h3>
+              <span class="column-count" id="count-ordered">0</span>
+            </div>
+            <div class="column-cards-container" id="cards-ordered">
+              <!-- Dynamic Cards -->
+            </div>
+          </div>
+
+          <!-- Column 2: In Preparation -->
+          <div class="kanban-column" id="col-preparing">
+            <div class="column-header">
+              <h3>👨‍🍳 Preparing</h3>
+              <span class="column-count" id="count-preparing">0</span>
+            </div>
+            <div class="column-cards-container" id="cards-preparing">
+              <!-- Dynamic Cards -->
+            </div>
+          </div>
+
+          <!-- Column 3: Out for Delivery -->
+          <div class="kanban-column" id="col-dispatched">
+            <div class="column-header">
+              <h3>🛵 Dispatched</h3>
+              <span class="column-count" id="count-dispatched">0</span>
+            </div>
+            <div class="column-cards-container" id="cards-dispatched">
+              <!-- Dynamic Cards -->
+            </div>
+          </div>
+
+          <!-- Column 4: Delivered -->
+          <div class="kanban-column" id="col-delivered">
+            <div class="column-header">
+              <h3>🍽️ Delivered</h3>
+              <span class="column-count" id="count-delivered">0</span>
+            </div>
+            <div class="column-cards-container" id="cards-delivered">
+              <!-- Dynamic Cards -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW 2: MENU INVENTORY MANAGER -->
+      <section class="admin-view" id="view-inventory">
+        <div class="inventory-control-bar glass">
+          <div class="filter-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="inventorySearch" placeholder="Search menu stock items...">
+          </div>
+          <span class="inventory-note">💡 Toggling an item as "Out of Stock" instantly updates the Customer Portal menu.</span>
+        </div>
+
+        <div class="inventory-table-container glass">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th>Food Item</th>
+                <th>Category</th>
+                <th>Unit Price</th>
+                <th>Prep Time</th>
+                <th>Dietary Tag</th>
+                <th>Stock Status</th>
+                <th>Action Toggle</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+              <!-- JS dynamic -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: HUB METRICS & ANALYTICS -->
+      <section class="admin-view" id="view-analytics">
+        <div class="analytics-grid-2">
+          
+          <!-- Summary card -->
+          <div class="analytics-panel glass">
+            <h3>📈 Sales Performance Summary</h3>
+            <div class="performance-stats-box">
+              <div class="p-stat-row">
+                <span>Average Order Value (AOV):</span>
+                <strong id="analyticsAOV">₹0.00</strong>
+              </div>
+              <div class="p-stat-row">
+                <span>Total Tax Collected (GST):</span>
+                <strong id="analyticsTax">₹0.00</strong>
+              </div>
+              <div class="p-stat-row">
+                <span>Gourmet Delivery Fees Generated:</span>
+                <strong id="analyticsDelivery">₹0.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Popular items card -->
+          <div class="analytics-panel glass">
+            <h3>🔥 Bestseller Food Items</h3>
+            <div class="popular-items-list" id="popularItemsContainer">
+              <!-- JS dynamic list -->
+            </div>
+          </div>
+
+        </div>
+
+        <div class="analytics-panel glass chart-container-panel">
+          <h3>📊 Real-time Operations Efficiency</h3>
+          <div class="efficiency-grid">
+            <div class="efficiency-node">
+              <span class="eff-label">Avg. Preparation Handshake</span>
+              <h4 class="eff-val">14 mins</h4>
+            </div>
+            <div class="efficiency-node">
+              <span class="eff-label">Average Transit Dispatch</span>
+              <h4 class="eff-val">8 mins</h4>
+            </div>
+            <div class="efficiency-node">
+              <span class="eff-label">Customer Satisfaction Rating</span>
+              <h4 class="eff-val">4.82 ★</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-time UPI Gateway Settings Panel -->
+        <div class="upi-settings-panel glass">
+          <h3>📱 Dynamic UPI Gateway Settings</h3>
+          <p style="font-size: 12px; color: var(--dark-400); margin-bottom: 16px; line-height: 1.4;">
+            Configure the dynamic payment details generated on the customer portal checkout QR code. To test actual UPI money routing, enter your own UPI VPA.
+          </p>
+          <form id="upiConfigForm" onsubmit="saveUpiConfig(event)">
+            <div class="config-form-grid">
+              <div class="config-group">
+                <label for="configUpiVpa">Merchant UPI ID (VPA)</label>
+                <input type="text" id="configUpiVpa" placeholder="e.g. naveenhotels@okaxis" required>
+              </div>
+              <div class="config-group">
+                <label for="configUpiName">Merchant Legal Name</label>
+                <input type="text" id="configUpiName" placeholder="e.g. Hotel Naveen Room Service" required>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+              <button type="submit" class="btn btn-primary btn-save-config">💾 Save Gateway Configuration</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/menu.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
